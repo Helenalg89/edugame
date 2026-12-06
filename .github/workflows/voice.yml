@@ -3,6 +3,8 @@ name: Generate voice clips
 # Creates the missing voice clips listed in tools/voice/lines.json with the Kokoro
 # text-to-speech model (Apache-2.0). Existing clips, including human recordings, are kept.
 on:
+  # On a branch push the clips are committed back to the branch. Pushes made with
+  # GITHUB_TOKEN don't start other workflows, so push again (or re-run the build) afterwards.
   workflow_dispatch:
     inputs:
       commit:
@@ -11,7 +13,7 @@ on:
         default: true
   push:
     branches-ignore: [main]
-    paths: [tools/voice/lines.json, tools/voice/generate.py]
+    paths: [tools/voice/lines.json, tools/voice/generate.py, .github/workflows/voice.yml]
 
 permissions:
   contents: read
@@ -52,7 +54,7 @@ jobs:
           path: app/src/main/assets/audio/
 
       - name: Commit clips
-        if: github.event_name == 'workflow_dispatch' && inputs.commit
+        if: github.event_name == 'push' || inputs.commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
