@@ -80,7 +80,7 @@ const GAMES = {
     area: 'math', icon: () => ART.star, rounds: 5,
     round(g) {
       const id = pick(COUNTABLE);
-      const total = g.age === 'small' ? 5 : 10;
+      const total = g.age === 'small' ? 5 : MAX_SUM;
       const a = rand(1, total - 1);
       const b = rand(1, total - a);
       g.stage.innerHTML = `<div class="sum">

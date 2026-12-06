@@ -109,3 +109,37 @@ function howManyText(lang, id) {
   }
   return TEXT.en.howMany(WORDS[id].en[1]);
 }
+
+// ---------------- Recorded voice ----------------
+// Every sentence the game says has a recorded clip in assets/audio/<lang>/<key>.ogg,
+// where <key> is voiceKey(sentence). voiceLines() lists every sentence, so that
+// tools/voice/ can check and generate the clips. Keep it in sync with games.js.
+
+// "¿Cuántas manzanas hay?" -> "cuantas-manzanas-hay"
+function voiceKey(text) {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+// Largest sum in the "Picture sums" game.
+const MAX_SUM = 10;
+
+function voiceLines(lang) {
+  const T = TEXT[lang];
+  const lines = [
+    T.welcome, T.whatNext, T.findPairs, T.done, T.doneMemory,
+    ...Object.values(T.areaIntro), ...T.praise, ...T.tryAgain,
+  ];
+  for (let n = 1; n <= MAX_SUM; n++) lines.push(String(n));
+  for (const id of COUNTABLE) {
+    lines.push(howManyText(lang, id));
+    lines.push(T.whereMore(WORDS[id][lang][1]));
+  }
+  for (let a = 1; a < MAX_SUM; a++) {
+    for (let b = 1; a + b <= MAX_SUM; b++) lines.push(T.addQ(a, b));
+  }
+  for (const v of Object.keys(VOWEL_SPOKEN[lang])) lines.push(T.touchLetter(VOWEL_SPOKEN[lang][v]));
+  for (const id of Object.keys(WORDS)) lines.push(WORDS[id][lang][0]);
+  for (const id of new Set([...VOWEL_WORDS[lang], ...LETTER_WORDS[lang]])) lines.push(T.firstLetter(WORDS[id][lang][0]));
+  return [...new Set(lines)];
+}

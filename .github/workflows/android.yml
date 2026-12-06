@@ -7,13 +7,24 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check voice clips
+        run: node tools/voice/lines.mjs --check
 
       - uses: actions/setup-java@v4
         with:
@@ -34,11 +45,20 @@ jobs:
           name: aprende-con-lua-apk
           path: aprende-con-lua.apk
 
-      # Every build of main is published as a release, so the APK can be
-      # downloaded straight from a phone.
-      - name: Publish release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
+  # Every build of main is published as a pre-release, so the APK can be
+  # downloaded straight from a phone.
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aprende-con-lua-apk
+
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Aprende con Lúa (build ${{ github.run_number }})
