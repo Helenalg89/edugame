@@ -85,7 +85,7 @@ const GAMES = {
       const b = rand(1, total - a);
       g.stage.innerHTML = `<div class="sum">
           <div class="group">${thingsHtml(id, a)}</div><div class="sign">+</div>
-          <div class="group">${thingsHtml(id, b)}</div><div class="sign">=</div><div class="sign">?</div>
+          <div class="group">${thingsHtml(id, b)}</div><div class="equals"><span class="sign">=</span><span class="sign">?</span></div>
         </div>${optionButtons(numberOptions(a + b, 3, 1, total))}`;
       g.prompt(TEXT[g.lang].addQ(a, b));
       bindOptions(g, a + b);
@@ -103,7 +103,7 @@ const GAMES = {
         : shuffle(all);
       // Older children also see lowercase letters.
       const lower = g.age === 'big' && Math.random() < 0.5;
-      g.stage.innerHTML = `<div class="bubble" style="font-size:16vmin;padding:1vmin 8vmin">${lower ? target + ' ' + target.toLowerCase() : target}</div>
+      g.stage.innerHTML = `<div class="bubble letter-card">${lower ? target + ' ' + target.toLowerCase() : target}</div>
         ${optionButtons(shown, (v) => (lower ? v.toLowerCase() : v))}`;
       g.prompt(TEXT[g.lang].touchLetter(target), TEXT[g.lang].touchLetter(VOWEL_SPOKEN[g.lang][target]));
       bindOptions(g, target);
@@ -170,7 +170,7 @@ const GAMES = {
       const cols = g.age === 'small' ? 3 : 4;
       const ids = shuffle(Object.keys(ART)).slice(0, pairs);
       const deck = shuffle([...ids, ...ids]);
-      g.stage.innerHTML = `<div class="board" style="grid-template-columns:repeat(${cols},auto)">${deck.map((id) => `
+      g.stage.innerHTML = `<div class="board cols-${cols}">${deck.map((id) => `
         <button class="card" data-id="${id}"><div class="inner">
           <div class="face back">${owlSvg()}</div><div class="face front">${ART[id]}</div>
         </div></button>`).join('')}</div>`;

@@ -37,9 +37,12 @@ function showHome() {
   document.documentElement.lang = state.lang;
   document.title = t().appName;
   app.innerHTML = `${topbar({})}
-    <div class="home">
-      <div class="title">${t().appName}</div>
-      <div class="mascot" id="mascot">${owlSvg()}</div>
+    <div class="screen home">
+      <div class="hero">
+        <div class="title">${t().appName}</div>
+        <button class="mascot" id="mascot" aria-label="Lúa">${owlSvg()}</button>
+      </div>
+      <div class="controls">
       <div class="chooser">
         <button class="chip ${state.lang === 'es' ? 'on' : ''}" data-lang="es">Español</button>
         <button class="chip ${state.lang === 'en' ? 'on' : ''}" data-lang="en">English</button>
@@ -52,6 +55,7 @@ function showHome() {
         <button class="area-btn math" data-area="math">${ICONS.numbers}${t().areas.math}</button>
         <button class="area-btn lang" data-area="lang">${ICONS.letters}${t().areas.lang}</button>
         <button class="area-btn logic" data-area="logic">${ICONS.logic}${t().areas.logic}</button>
+      </div>
       </div>
     </div>`;
   app.querySelector('#mascot').addEventListener('click', () => say(t().welcome));
@@ -68,10 +72,10 @@ function showHome() {
 function showArea(area) {
   const ids = AREA_GAMES[area][state.age];
   app.innerHTML = `${topbar({ back: 'home' })}
-    <div class="menu">
+    <div class="screen menu">
       <div class="bubble">${t().areaIntro[area]}</div>
       ${ids.map((id) => `<button class="game-btn ${area}" data-game="${id}">
-        <span class="icon">${GAMES[id].icon()}</span>${t().games[id]}
+        <span class="icon">${GAMES[id].icon()}</span><span class="label">${t().games[id]}</span>
         <span class="mini-stars">${state.gameStars[id] ? '⭐ ' + state.gameStars[id] : ''}</span></button>`).join('')}
     </div>`;
   say(t().areaIntro[area]);
@@ -128,7 +132,7 @@ function playGame(id) {
   function nextRound() {
     locked = false;
     app.innerHTML = `${topbar({ back: true, repeat: true, progress: progressDots() })}
-      <div class="game"><div class="bubble" id="bubble"></div><div class="stage" id="stage" style="display:contents"></div></div>`;
+      <div class="screen game"><div class="bubble" id="bubble"></div><div class="stage" id="stage"></div></div>`;
     app.querySelector('#back').addEventListener('click', () => showArea(game.area));
     app.querySelector('#repeat').addEventListener('click', () => say(lastSpoken));
     g.stage = app.querySelector('#stage');
@@ -149,10 +153,10 @@ function showReward(id) {
   const game = GAMES[id];
   const earned = game.rounds;
   app.innerHTML = `${topbar({ back: 'home' })}
-    <div class="reward">
+    <div class="screen reward">
       <div class="mascot">${owlSvg()}</div>
       <div class="bubble">${game.rounds > 1 ? t().done : t().doneMemory}</div>
-      <div class="stars-row">${Array.from({ length: Math.max(earned, 1) }, (_, i) => `<span style="animation-delay:${i * 0.15}s;display:inline-block">${starIcon()}</span>`).join('')}</div>
+      <div class="stars-row">${Array.from({ length: Math.max(earned, 1) }, (_, i) => `<span style="animation-delay:${i * 0.15}s">${starIcon()}</span>`).join('')}</div>
       <button class="big-btn" id="again">${t().playAgain}</button>
     </div>`;
   Sound.win();

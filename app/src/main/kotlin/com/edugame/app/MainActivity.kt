@@ -46,6 +46,9 @@ class MainActivity : ComponentActivity() {
                 mediaPlaybackRequiresUserGesture = false
                 allowFileAccess = false
                 allowContentAccess = false
+                // The game already sizes its text for children and for the screen, so the
+                // system font size must not enlarge it further and push buttons off screen.
+                textZoom = 100
             }
             overScrollMode = View.OVER_SCROLL_NEVER
             webViewClient = object : WebViewClient() {
