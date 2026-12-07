@@ -1,0 +1,62 @@
+name: Generate voice clips
+
+# Creates the missing voice clips listed in tools/voice/lines.json with the Kokoro
+# text-to-speech model (Apache-2.0). Existing clips, including human recordings, are kept.
+on:
+  # On a branch push the clips are committed back to the branch. Pushes made with
+  # GITHUB_TOKEN don't start other workflows, so push again (or re-run the build) afterwards.
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit the new clips to the selected branch
+        type: boolean
+        default: true
+  push:
+    branches-ignore: [main]
+    paths: [tools/voice/lines.json, tools/voice/generate.py, .github/workflows/voice.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q -r tools/voice/requirements.txt
+
+      - name: Download Kokoro model
+        run: |
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1
+          curl -sSfL -o /tmp/kokoro-v1.0.onnx "$base/kokoro-v1.0.onnx"
+          curl -sSfL -o /tmp/voices-v1.0.bin "$base/voices-v1.0.bin"
+
+      - name: Generate missing clips
+        run: python tools/voice/generate.py --model /tmp/kokoro-v1.0.onnx --voices /tmp/voices-v1.0.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-clips
+          path: app/src/main/assets/audio/
+
+      - name: Commit clips
+        if: github.event_name == 'push' || inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/audio
+          git diff --cached --quiet || git commit -m "content(audio): generate voice clips" && git push
